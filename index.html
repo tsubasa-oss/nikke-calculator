@@ -214,7 +214,7 @@
 
     <div class="info-note">
         <strong>仕様要点:</strong> ロック0個=1消費 / ロック1個=2消費 / ロック2個=3消費。<br>
-        付与確率: 1段目 100% / 2段目 50% / 3段目 30%。他の枠で出たオプションは重複しません。
+        付与確率: 1段目 100% / 2段目 50% / 3段目 30%。他の枠で出たオプションは重複しません。<br>ロック時は、その段のオプション欄にロック中のオプションを指定してください（抽選プールから除外されます）。
     </div>
 
     <!-- 1〜3段目の設定カード -->
@@ -425,7 +425,7 @@
         // UI制御
         for (let i = 1; i <= 3; i++) {
             const isLocked = locks[i - 1];
-            document.getElementById(`opt-${i}`).disabled = isLocked;
+            document.getElementById(`opt-${i}`).disabled = false; // ロック中OPの指定に使う
             document.getElementById(`rank-${i}`).disabled = isLocked;
             const card = document.getElementById(`card-${i}`);
             if (isLocked) {
@@ -464,8 +464,13 @@
 
         const optKeys = Object.keys(OPTION_WEIGHTS);
 
+        // ロック中スロットのオプションは抽選プールから除外する
+        const lockedOpts = new Set(
+            targets.filter(t => t.locked && t.opt !== 'any' && t.opt !== 'none').map(t => t.opt)
+        );
+
         for (let s = 0; s < SIMULATIONS; s++) {
-            let usedOpts = new Set();
+            let usedOpts = new Set(lockedOpts);
             let pass = true;
 
             for (let slot = 0; slot < 3; slot++) {
